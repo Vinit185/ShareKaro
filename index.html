@@ -1044,7 +1044,7 @@
             <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
             <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-400"></span>
           </span>
-          Zero-Server WebRTC · Turbo 256KB Chunks · Mobile, iOS & Desktop
+          Hyper-Speed Zero-Copy WebRTC · 4-Lane Parallel LAN · 4MB Read-Ahead
         </div>
 
         <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-white leading-tight mb-3">
@@ -1087,7 +1087,117 @@
       <!-- =====================================================================
            MAIN WORKSPACE GRID (SEND / RECEIVE + TRANSFERS)
       ===================================================================== -->
-      <div id="p2pWorkspace" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <div id="p2pWorkspace" class="flex flex-col gap-5">
+
+        <!-- Network Mode Switcher: Online P2P vs Offline High-Speed LAN / Hotspot -->
+        <div class="glass-panel rounded-2xl p-2.5 sm:p-3 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 border border-cyan-400/25">
+          <div class="flex items-center gap-2 px-1">
+            <span class="text-base">📡</span>
+            <div>
+              <p class="text-xs font-extrabold text-white leading-tight">Transfer Mode</p>
+              <p id="transportModeDesc" class="text-[10px] text-slate-400">Online WebRTC P2P · Works across any network</p>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-slate-900/90 border border-slate-800 shrink-0">
+            <button id="modeOnlineBtn" type="button" data-cursor="ONLINE"
+              class="px-3.5 py-2 rounded-lg text-xs font-bold cursor-pointer bg-gradient-to-r from-cyan-500 to-violet-500 text-white shadow transition-all">
+              🌐 Online P2P
+            </button>
+            <button id="modeOfflineBtn" type="button" data-cursor="OFFLINE"
+              class="px-3.5 py-2 rounded-lg text-xs font-bold cursor-pointer text-slate-300 hover:text-white flex items-center justify-center gap-1.5 transition-all">
+              <span>📡 Offline LAN</span>
+              <span class="px-1.5 py-0.5 rounded text-[9px] font-mono bg-emerald-500/20 text-emerald-300 border border-emerald-400/35">4-LANE TURBO</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- OFFLINE HIGH-SPEED LAN / HOTSPOT PAIRING PANEL (ZERO INTERNET REQUIRED) -->
+        <div id="offlineLanPanel" class="hidden glass-panel spotlight-card rounded-3xl p-5 sm:p-6 border border-emerald-400/35 flex-col gap-4 animate-pop-in">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-white/10">
+            <div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <h2 class="text-base sm:text-lg font-extrabold text-white">📡 Offline Hyper-Speed LAN / Hotspot</h2>
+                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/40">ZERO INTERNET · 4-LANE PARALLEL · 4MB PIPELINE</span>
+              </div>
+              <p class="text-xs text-slate-400 mt-1">
+                Connect both devices to the same <b>Wi-Fi</b> or <b>Mobile Hotspot</b> (no internet needed) and pair directly at full LAN speed.
+              </p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button id="offlineSameDeviceBtn" type="button" title="Instant offline link between two tabs/windows on this device"
+                class="px-3 py-2 rounded-xl bg-violet-500/20 hover:bg-violet-500/35 border border-violet-400/40 text-[11px] font-bold text-violet-200 cursor-pointer">
+                ⚡ Local Tab Bridge
+              </button>
+              <button id="offlineResetBtn" type="button"
+                class="px-3 py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-white/10 text-[11px] font-bold text-slate-300 cursor-pointer">
+                ↺ Reset
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- SENDER OFFLINE HANDSHAKE -->
+            <div class="glass-card-inner rounded-2xl p-4 flex flex-col gap-3 border border-cyan-400/25">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold text-cyan-300">📤 SENDER (Host LAN)</span>
+                <span class="text-[10px] font-mono text-slate-400">Step 1 & 3</span>
+              </div>
+              <button id="offlineCreateOfferBtn" type="button" data-cursor="OFFER"
+                class="magnetic-btn w-full py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-violet-500 hover:brightness-110 text-white text-xs font-extrabold cursor-pointer">
+                1. Generate Offline Offer Code
+              </button>
+              <div id="offlineOfferBox" class="hidden flex-col gap-2">
+                <div class="flex items-center justify-between">
+                  <span class="text-[11px] font-semibold text-cyan-200">Share this Offer Code with Receiver:</span>
+                  <button id="copyOfflineOfferBtn" type="button" class="text-[11px] font-bold text-emerald-300 hover:text-emerald-200 cursor-pointer">📋 Copy Offer</button>
+                </div>
+                <textarea id="offlineOfferOutput" readonly rows="2" class="w-full px-3 py-2 rounded-xl bg-slate-950/90 border border-cyan-400/35 text-[10px] font-mono text-cyan-100 outline-none resize-none"></textarea>
+              </div>
+              <div class="flex flex-col gap-1.5 pt-1 border-t border-white/10">
+                <label for="offlineAnswerInput" class="text-[11px] font-semibold text-slate-300">3. Paste Receiver's Answer Code:</label>
+                <div class="flex gap-2">
+                  <input id="offlineAnswerInput" type="text" placeholder="Paste SKA-... code here"
+                    class="flex-1 px-3 py-2 rounded-xl bg-slate-950/90 border border-slate-700 focus:border-emerald-400 outline-none text-xs font-mono text-white" />
+                  <button id="offlineAcceptAnswerBtn" type="button"
+                    class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold cursor-pointer shrink-0">
+                    Connect
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- RECEIVER OFFLINE HANDSHAKE -->
+            <div class="glass-card-inner rounded-2xl p-4 flex flex-col gap-3 border border-emerald-400/25">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold text-emerald-300">📥 RECEIVER (Join LAN)</span>
+                <span class="text-[10px] font-mono text-slate-400">Step 2</span>
+              </div>
+              <div class="flex flex-col gap-1.5">
+                <label for="offlineOfferInput" class="text-[11px] font-semibold text-slate-300">2. Paste Sender's Offer Code:</label>
+                <input id="offlineOfferInput" type="text" placeholder="Paste SKO-... code here"
+                  class="w-full px-3 py-2 rounded-xl bg-slate-950/90 border border-slate-700 focus:border-cyan-400 outline-none text-xs font-mono text-white" />
+              </div>
+              <button id="offlineCreateAnswerBtn" type="button" data-cursor="ANSWER"
+                class="magnetic-btn w-full py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 hover:brightness-110 text-slate-950 text-xs font-extrabold cursor-pointer">
+                Generate Answer Code →
+              </button>
+              <div id="offlineAnswerBox" class="hidden flex-col gap-2">
+                <div class="flex items-center justify-between">
+                  <span class="text-[11px] font-semibold text-emerald-200">Send this Answer Code back to Sender:</span>
+                  <button id="copyOfflineAnswerBtn" type="button" class="text-[11px] font-bold text-cyan-300 hover:text-cyan-200 cursor-pointer">📋 Copy Answer</button>
+                </div>
+                <textarea id="offlineAnswerOutput" readonly rows="2" class="w-full px-3 py-2 rounded-xl bg-slate-950/90 border border-emerald-400/35 text-[10px] font-mono text-emerald-100 outline-none resize-none"></textarea>
+              </div>
+            </div>
+          </div>
+
+          <p id="offlineStatusText" class="text-[11px] font-mono text-cyan-200/90 flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span>
+            <span>Ready for zero-internet local Wi-Fi / Hotspot pairing.</span>
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
         <!-- Left Column: Send OR Receive Panel -->
         <div class="lg:col-span-7 flex flex-col gap-6">
@@ -1278,6 +1388,7 @@
           </div>
         </div>
 
+        </div>
       </div>
 
       <!-- =====================================================================
@@ -1535,10 +1646,16 @@
 
       const state = {
         mode: 'send',
+        transportMode: 'online', // 'online' (PeerJS) | 'offline' (Direct LAN WebRTC / BroadcastChannel)
         roomCode: '',
         roomPin: '',
         peer: null,
         conn: null,
+        offlinePC: null,
+        offlineChannel: null,
+        offlineDataLanes: [], // 4 parallel raw-binary WebRTC DataChannels for max LAN speed
+        offlineLocalBC: null,
+        nextSeqId: 1,
         connected: false,
         pinVerified: false,
         pendingConnectCode: '',
@@ -1568,8 +1685,14 @@
         secOtpCode: '',
         carTimer: null,
       };
-
-      const CHUNK_SIZE = 256 * 1024; // 256KB Turbo Chunks
+      // Hyper-Speed Streaming Constants
+      const CHUNK_HEADER_BYTES = 8; // [Uint32 seqId, Uint32 chunkIndex]
+      const SUPER_BLOCK_SIZE = 4 * 1024 * 1024; // 4MB disk read-ahead super-block (16x fewer disk syscalls)
+      const MAX_SAFE_CHUNK = 256 * 1024 - CHUNK_HEADER_BYTES; // Fits cleanly inside Chrome/Safari/Firefox 256KB SCTP maxMessageSize
+      const HIGH_WATER_MARK = 8 * 1024 * 1024; // 8MB in-flight buffer per lane
+      const LOW_WATER_THRESHOLD = 4 * 1024 * 1024; // Wake sender immediately at 4MB so pipe never runs dry
+      const LAN_PARALLEL_LANES = 4; // 4 concurrent SCTP binary lanes on Offline LAN
+      const UI_THROTTLE_MS = 80; // Decouple DOM updates from wire speed
       const PEER_PREFIX = 'sharekro-v4-';
 
       /* -----------------------------------------------------------------------
@@ -1663,9 +1786,10 @@
       }
 
       function updateConnectionUI(status) {
+        const isOff = state.transportMode === 'offline';
         const map = {
-          waiting: { text: 'Waiting for User', dot: 'bg-amber-400 animate-pulse', beam: 'Encrypted Tunnel Standby', active: false },
-          connected: { text: 'User Connected', dot: 'bg-emerald-400', beam: 'Direct WebRTC Tunnel Active', active: true },
+          waiting: { text: isOff ? 'Offline LAN Ready' : 'Waiting for User', dot: 'bg-amber-400 animate-pulse', beam: isOff ? 'Offline 4-Lane LAN Standby (Zero Internet)' : 'Encrypted Tunnel Standby', active: false },
+          connected: { text: isOff ? 'User Connected (4-Lane LAN)' : 'User Connected (Turbo)', dot: 'bg-emerald-400', beam: isOff ? 'Direct 4-Lane Parallel LAN Active · Hyper-Speed' : 'Zero-Copy Raw WebRTC Tunnel Active · Hyper-Speed', active: true },
           disconnected: { text: 'User Disconnected', dot: 'bg-rose-400', beam: 'User Disconnected — Ready to Reconnect', active: false },
         };
         const cfg = map[status] || map.waiting;
@@ -1678,42 +1802,713 @@
         }
       }
 
-      /* -----------------------------------------------------------------------
-         3. ANIMATIONS PREFERENCE & SKIP CONTROLS
-      ----------------------------------------------------------------------- */
       function updateAnimPrefUI() {
-        const btn = $('toggleAnimPrefBtn');
-        const dot = $('animPrefDot');
-        const label = $('animPrefLabel');
-        const cBtn = $('cornerAnimToggleBtn');
-        const cDot = $('cornerAnimDot');
-        const cLabel = $('cornerAnimLabel');
-        if (state.animationsEnabled) {
-          if (label) label.textContent = 'Anim: ON';
-          if (dot) dot.className = 'w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]';
-          if (btn) {
-            btn.classList.remove('text-slate-400', 'border-slate-700');
-            btn.classList.add('text-cyan-200', 'border-cyan-400/45');
+        const on = state.animationsEnabled;
+        if ($('animPrefLabel')) $('animPrefLabel').textContent = on ? 'Anim: ON' : 'Anim: OFF';
+        if ($('animPrefDot')) {
+          $('animPrefDot').className = on
+            ? 'w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]'
+            : 'w-2 h-2 rounded-full bg-rose-400';
+        }
+        if ($('cornerAnimLabel')) $('cornerAnimLabel').textContent = on ? 'Animations: ON' : 'Animations: OFF';
+        if ($('cornerAnimDot')) {
+          $('cornerAnimDot').className = on
+            ? 'w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_10px_#34d399]'
+            : 'w-2.5 h-2.5 rounded-full bg-rose-400';
+        }
+      }
+
+      /* -----------------------------------------------------------------------
+         6. HYPER-SPEED ZERO-COPY WEBRTC (ONLINE RAW + OFFLINE 4-LANE PARALLEL LAN)
+      ----------------------------------------------------------------------- */
+      const incomingBuffers = new Map(); // seqId -> receive buffer record
+
+      function encodeOfflineToken(prefix, desc) {
+        const json = JSON.stringify({ t: desc.type, s: desc.sdp });
+        const b64 = btoa(unescape(encodeURIComponent(json)));
+        return `${prefix}-${b64}`;
+      }
+
+      function decodeOfflineToken(raw, expectedPrefix) {
+        const clean = (raw || '').trim();
+        if (!clean.startsWith(`${expectedPrefix}-`)) throw new Error(`Expected a ${expectedPrefix}-... code`);
+        const b64 = clean.slice(expectedPrefix.length + 1);
+        const json = decodeURIComponent(escape(atob(b64)));
+        const obj = JSON.parse(json);
+        if (!obj || !obj.t || !obj.s) throw new Error('Invalid code format');
+        return { type: obj.t, sdp: obj.s };
+      }
+
+      function setOfflineStatus(msg, ok = false) {
+        const el = $('offlineStatusText');
+        if (!el) return;
+        el.innerHTML = `<span class="w-2 h-2 rounded-full ${ok ? 'bg-emerald-400' : 'bg-cyan-400 animate-pulse'}"></span><span>${escapeHtml(msg)}</span>`;
+      }
+
+      function setTransportMode(mode) {
+        state.transportMode = mode;
+        const isOff = mode === 'offline';
+        $('modeOnlineBtn').className = !isOff
+          ? 'px-3.5 py-2 rounded-lg text-xs font-bold cursor-pointer bg-gradient-to-r from-cyan-500 to-violet-500 text-white shadow transition-all'
+          : 'px-3.5 py-2 rounded-lg text-xs font-bold cursor-pointer text-slate-300 hover:text-white transition-all';
+        $('modeOfflineBtn').className = isOff
+          ? 'px-3.5 py-2 rounded-lg text-xs font-bold cursor-pointer bg-gradient-to-r from-emerald-500 to-cyan-500 text-slate-950 shadow flex items-center justify-center gap-1.5 transition-all'
+          : 'px-3.5 py-2 rounded-lg text-xs font-bold cursor-pointer text-slate-300 hover:text-white flex items-center justify-center gap-1.5 transition-all';
+        $('offlineLanPanel').classList.toggle('hidden', !isOff);
+        $('offlineLanPanel').classList.toggle('flex', isOff);
+        $('transportModeDesc').textContent = isOff
+          ? 'Offline Local Wi-Fi / Hotspot · Zero Internet · 4-Lane Parallel Zero-Copy Binary'
+          : 'Online Zero-Copy WebRTC P2P · 4MB Read-Ahead Pipeline';
+        updateConnectionUI(state.connected ? 'connected' : 'waiting');
+      }
+
+      function resetOfflineConnection() {
+        if (state.offlineChannel) { try { state.offlineChannel.close(); } catch (_) {} state.offlineChannel = null; }
+        state.offlineDataLanes.forEach((ch) => { try { ch.close(); } catch (_) {} });
+        state.offlineDataLanes = [];
+        if (state.offlinePC) { try { state.offlinePC.close(); } catch (_) {} state.offlinePC = null; }
+        if (state.offlineLocalBC) { try { state.offlineLocalBC.close(); } catch (_) {} state.offlineLocalBC = null; }
+        if (state.transportMode === 'offline') {
+          state.connected = false;
+          updateConnectionUI('waiting');
+        }
+        if ($('offlineOfferBox')) $('offlineOfferBox').classList.add('hidden');
+        if ($('offlineAnswerBox')) $('offlineAnswerBox').classList.add('hidden');
+        if ($('offlineAnswerInput')) $('offlineAnswerInput').value = '';
+        if ($('offlineOfferInput')) $('offlineOfferInput').value = '';
+        setOfflineStatus('Ready for zero-internet 4-Lane Hyper-Speed LAN pairing.');
+      }
+
+      function waitForIceGatheringComplete(pc, timeoutMs = 2600) {
+        return new Promise((resolve) => {
+          if (pc.iceGatheringState === 'complete') { resolve(); return; }
+          const timer = setTimeout(resolve, timeoutMs);
+          pc.addEventListener('icegatheringstatechange', () => {
+            if (pc.iceGatheringState === 'complete') { clearTimeout(timer); resolve(); }
+          });
+        });
+      }
+
+      function attachOfflineControlChannel(dc, isHost) {
+        state.offlineChannel = dc;
+        dc.binaryType = 'arraybuffer';
+        dc.bufferedAmountLowThreshold = LOW_WATER_THRESHOLD;
+        state.pinVerified = !isHost || !state.roomPin;
+
+        dc.onopen = () => {
+          state.connected = true;
+          updateConnectionUI('connected');
+          setOfflineStatus('Direct 4-Lane Offline LAN Connected! Ready for maximum-speed transfers.', true);
+          showToast('User Connected via 4-Lane Hyper-Speed Offline LAN!', 'success');
+          if (isHost && state.roomPin) {
+            state.pinVerified = false;
+            sendTransportControl({ type: 'pin-required' });
           }
-          if (cLabel) cLabel.textContent = 'Animations: ON';
-          if (cDot) cDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_10px_#34d399]';
-          if (cBtn) {
-            cBtn.classList.remove('text-slate-400', 'border-slate-700');
-            cBtn.classList.add('text-cyan-200', 'border-cyan-400/50');
+        };
+
+        dc.onmessage = async (ev) => {
+          await handleRawTransportPayload(ev.data, isHost);
+        };
+
+        dc.onclose = () => {
+          state.connected = false;
+          state.offlineChannel = null;
+          updateConnectionUI('disconnected');
+          setOfflineStatus('Offline LAN link closed — User Disconnected.');
+          showToast('User Disconnected.', 'warn');
+        };
+      }
+
+      function attachOfflineDataLane(dc, isHost) {
+        dc.binaryType = 'arraybuffer';
+        dc.bufferedAmountLowThreshold = LOW_WATER_THRESHOLD;
+        if (!state.offlineDataLanes.includes(dc)) state.offlineDataLanes.push(dc);
+        dc.onmessage = async (ev) => {
+          await handleRawTransportPayload(ev.data, isHost);
+        };
+        dc.onclose = () => {
+          state.offlineDataLanes = state.offlineDataLanes.filter((c) => c !== dc);
+        };
+      }
+
+      async function createOfflineLanOffer() {
+        resetOfflineConnection();
+        setOfflineStatus('Opening 4 parallel LAN lanes & gathering local Wi-Fi addresses...');
+        try {
+          const pc = new RTCPeerConnection({ iceServers: [] });
+          state.offlinePC = pc;
+          const ctrl = pc.createDataChannel('sharekro-lan-ctrl', { ordered: true });
+          attachOfflineControlChannel(ctrl, true);
+
+          // Open 4 parallel high-speed binary DataChannels
+          for (let i = 0; i < LAN_PARALLEL_LANES; i++) {
+            const lane = pc.createDataChannel(`sharekro-lan-data-${i}`, { ordered: true });
+            attachOfflineDataLane(lane, true);
           }
-        } else {
-          if (label) label.textContent = 'Anim: OFF';
-          if (dot) dot.className = 'w-2 h-2 rounded-full bg-slate-500';
-          if (btn) {
-            btn.classList.remove('text-cyan-200', 'border-cyan-400/45');
-            btn.classList.add('text-slate-400', 'border-slate-700');
+
+          const offer = await pc.createOffer();
+          await pc.setLocalDescription(offer);
+          await waitForIceGatheringComplete(pc);
+
+          const token = encodeOfflineToken('SKO', pc.localDescription);
+          $('offlineOfferOutput').value = token;
+          $('offlineOfferBox').classList.remove('hidden');
+          $('offlineOfferBox').classList.add('flex');
+          copyTextSafe(token, 'Offline 4-Lane Offer Code generated & copied! Share it with Receiver.');
+          setOfflineStatus('Offer Code ready! Paste Receiver\'s SKA-... Answer Code to connect.');
+        } catch (err) {
+          showToast('Could not create Offline Offer on this browser.', 'error');
+          setOfflineStatus('Offline Offer failed. Try Local Tab Bridge or Online P2P.');
+        }
+      }
+
+      async function createOfflineLanAnswer() {
+        const rawOffer = $('offlineOfferInput').value.trim();
+        if (!rawOffer) { showToast('Paste the Sender\'s SKO-... Offer Code first.', 'warn'); return; }
+        resetOfflineConnection();
+        setOfflineStatus('Building 4-Lane Offline LAN Answer...');
+        try {
+          const remoteDesc = decodeOfflineToken(rawOffer, 'SKO');
+          const pc = new RTCPeerConnection({ iceServers: [] });
+          state.offlinePC = pc;
+          pc.ondatachannel = (ev) => {
+            if (ev.channel.label === 'sharekro-lan-ctrl') attachOfflineControlChannel(ev.channel, false);
+            else attachOfflineDataLane(ev.channel, false);
+          };
+
+          await pc.setRemoteDescription(remoteDesc);
+          const answer = await pc.createAnswer();
+          await pc.setLocalDescription(answer);
+          await waitForIceGatheringComplete(pc);
+
+          const token = encodeOfflineToken('SKA', pc.localDescription);
+          $('offlineAnswerOutput').value = token;
+          $('offlineAnswerBox').classList.remove('hidden');
+          $('offlineAnswerBox').classList.add('flex');
+          copyTextSafe(token, 'Offline Answer Code generated & copied! Send it back to the Sender.');
+          setOfflineStatus('Answer Code ready! Waiting for Sender to click Connect...');
+        } catch (err) {
+          showToast('Invalid SKO-... Offer Code. Make sure you copied the full code.', 'error');
+          setOfflineStatus('Invalid Offer Code.');
+        }
+      }
+
+      async function acceptOfflineLanAnswer() {
+        const rawAnswer = $('offlineAnswerInput').value.trim();
+        if (!state.offlinePC) { showToast('Generate an Offline Offer Code first (Step 1).', 'warn'); return; }
+        if (!rawAnswer) { showToast('Paste the Receiver\'s SKA-... Answer Code first.', 'warn'); return; }
+        try {
+          const remoteDesc = decodeOfflineToken(rawAnswer, 'SKA');
+          await state.offlinePC.setRemoteDescription(remoteDesc);
+          setOfflineStatus('Establishing direct 4-lane Hyper-Speed LAN link...');
+        } catch (err) {
+          showToast('Invalid SKA-... Answer Code. Copy the full Answer Code from Receiver.', 'error');
+        }
+      }
+
+      function startOfflineLocalTabBridge() {
+        resetOfflineConnection();
+        if (typeof BroadcastChannel === 'undefined') {
+          showToast('Local Tab Bridge is not supported in this browser.', 'warn');
+          return;
+        }
+        const bc = new BroadcastChannel('sharekro-offline-local-bridge');
+        state.offlineLocalBC = bc;
+        state.connected = true;
+        state.pinVerified = true;
+        updateConnectionUI('connected');
+        setOfflineStatus('Local Offline Tab Bridge Active! Open ShareKro in a 2nd tab and tap Local Tab Bridge to beam files at RAM speed.', true);
+        showToast('Offline Local Tab Bridge ready!', 'success');
+
+        bc.onmessage = async (ev) => {
+          await handleRawTransportPayload(ev.data, false);
+        };
+      }
+
+      function sendTransportControl(obj) {
+        const jsonStr = JSON.stringify(obj);
+        if (state.transportMode === 'offline') {
+          if (state.offlineChannel && state.offlineChannel.readyState === 'open') {
+            state.offlineChannel.send(jsonStr);
+            return true;
           }
-          if (cLabel) cLabel.textContent = 'Animations: OFF';
-          if (cDot) cDot.className = 'w-2.5 h-2.5 rounded-full bg-slate-500';
-          if (cBtn) {
-            cBtn.classList.remove('text-cyan-200', 'border-cyan-400/50');
-            cBtn.classList.add('text-slate-400', 'border-slate-700');
+          if (state.offlineLocalBC) {
+            state.offlineLocalBC.postMessage(jsonStr);
+            return true;
           }
+          return false;
+        }
+        if (state.conn && state.connected) {
+          // Send as JSON string when raw serialization is active (zero BinaryPack overhead)
+          state.conn.send(jsonStr);
+          return true;
+        }
+        return false;
+      }
+
+      // Event-driven WebRTC DataChannel drain (zero setTimeout sleep stalls!)
+      function waitForChannelDrain(dc) {
+        return new Promise((resolve) => {
+          if (!dc || dc.readyState !== 'open' || dc.bufferedAmount <= LOW_WATER_THRESHOLD) {
+            resolve();
+            return;
+          }
+          let done = false;
+          const finish = () => {
+            if (done) return;
+            done = true;
+            dc.removeEventListener('bufferedamountlow', finish);
+            resolve();
+          };
+          dc.addEventListener('bufferedamountlow', finish);
+          // Safety fallback in case a browser misses bufferedamountlow
+          setTimeout(finish, 180);
+        });
+      }
+
+      // Pick the least-congested open DataChannel lane on Offline LAN (or wait for fastest lane to drain)
+      async function pickFastestLane(lanes) {
+        let best = lanes[0];
+        for (let i = 1; i < lanes.length; i++) {
+          if (lanes[i].bufferedAmount < best.bufferedAmount) best = lanes[i];
+        }
+        if (best.bufferedAmount >= HIGH_WATER_MARK) {
+          await Promise.race(lanes.map((dc) => waitForChannelDrain(dc)));
+          best = lanes[0];
+          for (let i = 1; i < lanes.length; i++) {
+            if (lanes[i].bufferedAmount < best.bufferedAmount) best = lanes[i];
+          }
+        }
+        return best;
+      }
+
+      function initSenderPeer(code) {
+        state.roomCode = code;
+        if ($('roomCodeDisplay')) $('roomCodeDisplay').textContent = code;
+        renderRoomQRCode(code);
+        updateConnectionUI('waiting');
+
+        if (state.peer) {
+          try { state.peer.destroy(); } catch (_) {}
+          state.peer = null;
+        }
+        if (typeof Peer === 'undefined') return;
+
+        try {
+          const peer = new Peer(`${PEER_PREFIX}${code}`, { debug: 0 });
+          state.peer = peer;
+
+          peer.on('connection', (conn) => {
+            setupConnection(conn, true);
+          });
+          peer.on('error', (err) => {
+            if (err && err.type === 'unavailable-id') {
+              initSenderPeer(generateRoomCode());
+            }
+          });
+        } catch (_) {}
+      }
+
+      function connectToSenderRoom(rawCode) {
+        const code = (rawCode || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+        if (code.length < 4) {
+          showToast('Enter a valid 6-character Room Code.', 'warn');
+          return;
+        }
+        state.pendingConnectCode = code;
+        showToast(`Connecting to room ${code}...`, 'info');
+
+        if (typeof Peer === 'undefined') {
+          showToast('WebRTC library still loading. Try again in a moment.', 'warn');
+          return;
+        }
+
+        if (!state.peer || state.peer.destroyed) {
+          state.peer = new Peer(undefined, { debug: 0 });
+        }
+
+        const dial = () => {
+          // serialization: 'raw' eliminates BinaryPack CPU overhead for maximum wire speed!
+          const conn = state.peer.connect(`${PEER_PREFIX}${code}`, { reliable: true, serialization: 'raw' });
+          setupConnection(conn, false);
+        };
+
+        if (state.peer.open) dial();
+        else state.peer.once('open', dial);
+      }
+
+      function setupConnection(conn, isHost) {
+        if (state.conn && state.conn !== conn) {
+          try { state.conn.close(); } catch (_) {}
+        }
+        state.conn = conn;
+        state.pinVerified = !isHost || !state.roomPin;
+
+        conn.on('open', () => {
+          state.connected = true;
+          if (conn.dataChannel) {
+            conn.dataChannel.binaryType = 'arraybuffer';
+            conn.dataChannel.bufferedAmountLowThreshold = LOW_WATER_THRESHOLD;
+          }
+          updateConnectionUI('connected');
+          showToast('User Connected! Hyper-Speed Zero-Copy link ready.', 'success');
+          if (isHost && state.roomPin) {
+            state.pinVerified = false;
+            sendTransportControl({ type: 'pin-required' });
+          }
+        });
+
+        conn.on('data', async (payload) => {
+          await handleRawTransportPayload(payload, isHost);
+        });
+
+        conn.on('close', () => {
+          state.connected = false;
+          state.conn = null;
+          updateConnectionUI('disconnected');
+          showToast('User Disconnected.', 'warn');
+        });
+
+        conn.on('error', () => {
+          state.connected = false;
+          updateConnectionUI('disconnected');
+          showToast('Connection interrupted — User Disconnected.', 'error');
+        });
+      }
+
+      // Unified Zero-Copy Dispatcher for Raw Binary Frames & JSON Control Messages
+      async function handleRawTransportPayload(payload, isHost) {
+        if (payload == null) return;
+        if (typeof payload === 'string') {
+          try {
+            handleIncomingControl(JSON.parse(payload), isHost);
+          } catch (_) {}
+          return;
+        }
+        if (payload instanceof ArrayBuffer) {
+          handleBinaryChunkFrame(payload);
+          return;
+        }
+        if (ArrayBuffer.isView(payload)) {
+          const buf = payload.byteOffset === 0 && payload.byteLength === payload.buffer.byteLength
+            ? payload.buffer
+            : payload.buffer.slice(payload.byteOffset, payload.byteOffset + payload.byteLength);
+          handleBinaryChunkFrame(buf);
+          return;
+        }
+        if (payload instanceof Blob) {
+          handleBinaryChunkFrame(await payload.arrayBuffer());
+          return;
+        }
+        if (typeof payload === 'object') {
+          handleIncomingControl(payload, isHost);
+        }
+      }
+
+      function finalizeReceivedFile(entry) {
+        if (!entry || entry.completed) return;
+        entry.completed = true;
+        incomingBuffers.delete(entry.seqId);
+
+        const blob = new Blob(entry.chunks, { type: entry.mime });
+        const url = URL.createObjectURL(blob);
+        const elapsed = Math.max(0.02, (performance.now() - entry.startTime) / 1000);
+        const avgMbps = (entry.size / (1024 * 1024)) / elapsed;
+        const peakTxt = entry.peakMbps > avgMbps ? ` (Peak ${entry.peakMbps.toFixed(1)} MB/s)` : '';
+
+        const rec = state.transfers.get(entry.id);
+        if (rec) {
+          rec.progress = 100;
+          rec.status = 'done';
+          rec.speed = `${avgMbps.toFixed(1)} MB/s${peakTxt}`;
+          rec.blob = blob;
+          rec.url = url;
+        }
+        state.receivedSelected.add(entry.id);
+        renderTransfersList();
+        triggerCourierDrop(entry.name, entry.mime);
+        showCelebration('File Received!', `${entry.name} · ${avgMbps.toFixed(1)} MB/s`);
+
+        if ($('autoDownloadToggle') && $('autoDownloadToggle').checked) {
+          triggerSingleDownload(rec);
+        }
+      }
+
+      // O(1) Indexed Zero-Copy Binary Chunk Assembly (supports out-of-order parallel lanes!)
+      function handleBinaryChunkFrame(buf) {
+        if (!buf || buf.byteLength < CHUNK_HEADER_BYTES) return;
+        const header = new DataView(buf, 0, CHUNK_HEADER_BYTES);
+        const seqId = header.getUint32(0, true);
+        const chunkIndex = header.getUint32(4, true);
+
+        const entry = incomingBuffers.get(seqId);
+        if (!entry || entry.completed) return;
+
+        // Zero-copy view into the received ArrayBuffer (no extra memcpy!)
+        const payloadView = new Uint8Array(buf, CHUNK_HEADER_BYTES);
+        if (entry.chunks[chunkIndex] === undefined) {
+          entry.chunks[chunkIndex] = payloadView;
+          entry.receivedCount++;
+          entry.receivedBytes += payloadView.byteLength;
+        }
+
+        const now = performance.now();
+        if (entry.receivedCount >= entry.totalChunks) {
+          finalizeReceivedFile(entry);
+          return;
+        }
+
+        // Throttle DOM & Cyber-Courier updates to every 80ms so UI never slows down wire speed
+        if (now - entry.lastUiUpdate >= UI_THROTTLE_MS) {
+          const dt = Math.max(0.02, (now - entry.lastSpeedSampleAt) / 1000);
+          const instantMbps = ((entry.receivedBytes - entry.lastSpeedSampleBytes) / (1024 * 1024)) / dt;
+          if (instantMbps > entry.peakMbps) entry.peakMbps = instantMbps;
+          entry.lastSpeedSampleAt = now;
+          entry.lastSpeedSampleBytes = entry.receivedBytes;
+          entry.lastUiUpdate = now;
+
+          const pct = entry.size > 0 ? Math.min(99, Math.round((entry.receivedBytes / entry.size) * 100)) : 100;
+          updateTransferCardProgress(entry.id, pct, `${instantMbps.toFixed(1)} MB/s`);
+          updateCourierProgress(pct, instantMbps, entry.name);
+          if (now - entry.lastBeamAt >= 220) {
+            entry.lastBeamAt = now;
+            spawnBeamPacket(getFileIcon(entry.mime, entry.name));
+          }
+        }
+      }
+
+      function handleIncomingControl(payload, isHost) {
+        if (!payload || typeof payload !== 'object') return;
+
+        if (payload.type === 'pin-required') {
+          openPinModal();
+          return;
+        }
+        if (payload.type === 'pin-verify' && isHost) {
+          if (payload.pin === state.roomPin) {
+            state.pinVerified = true;
+            sendTransportControl({ type: 'pin-ok' });
+            showToast('User unlocked the Room PIN!', 'success');
+          } else {
+            sendTransportControl({ type: 'pin-bad' });
+          }
+          return;
+        }
+        if (payload.type === 'pin-ok') {
+          state.pinVerified = true;
+          closePinModal();
+          showToast('Room PIN verified!', 'success');
+          return;
+        }
+        if (payload.type === 'pin-bad') {
+          if ($('pinModalError')) $('pinModalError').classList.remove('hidden');
+          return;
+        }
+
+        if (payload.type === 'text-msg') {
+          const blob = new Blob([payload.text], { type: 'text/plain' });
+          const id = `txt-${Date.now()}`;
+          state.transfers.set(id, {
+            id, name: `Shared_Text_${new Date().toLocaleTimeString().replace(/:/g, '-')}.txt`,
+            size: blob.size, mime: 'text/plain', direction: 'received',
+            progress: 100, speed: 'Instant', status: 'done', blob, url: URL.createObjectURL(blob),
+          });
+          state.receivedSelected.add(id);
+          renderTransfersList();
+          showToast('Received text message from User!', 'success');
+          return;
+        }
+
+        if (payload.type === 'file-meta') {
+          const now = performance.now();
+          const totalChunks = payload.totalChunks || 0;
+          const entry = {
+            seqId: payload.seqId,
+            id: payload.id,
+            name: payload.name,
+            size: payload.size,
+            mime: payload.mime || 'application/octet-stream',
+            totalChunks,
+            chunks: new Array(totalChunks),
+            receivedCount: 0,
+            receivedBytes: 0,
+            startTime: now,
+            lastUiUpdate: now,
+            lastSpeedSampleAt: now,
+            lastSpeedSampleBytes: 0,
+            lastBeamAt: 0,
+            peakMbps: 0,
+            completed: false,
+          };
+          incomingBuffers.set(payload.seqId, entry);
+          state.transfers.set(payload.id, {
+            id: payload.id, name: payload.name, size: payload.size, mime: entry.mime,
+            direction: 'received', progress: 0, speed: '0.0 MB/s', status: 'active',
+          });
+          renderTransfersList();
+          startCourier('receive', payload.name, payload.mime);
+          if (totalChunks === 0) finalizeReceivedFile(entry);
+          return;
+        }
+
+        if (payload.type === 'file-end') {
+          const entry = incomingBuffers.get(payload.seqId);
+          if (entry && entry.receivedCount >= entry.totalChunks) {
+            finalizeReceivedFile(entry);
+          }
+        }
+      }
+
+      async function sendFilesToUser(files) {
+        const list = Array.from(files || []);
+        if (!list.length) return;
+
+        const openLanLanes = state.offlineDataLanes.filter((ch) => ch.readyState === 'open');
+        const hasOfflineDc = state.offlineChannel && state.offlineChannel.readyState === 'open';
+        const isOfflineLan = state.transportMode === 'offline' && (openLanLanes.length > 0 || hasOfflineDc || !!state.offlineLocalBC);
+        const isOnlineReady = state.transportMode === 'online' && state.conn && state.connected;
+
+        if (!isOfflineLan && !isOnlineReady) {
+          showToast(
+            state.transportMode === 'offline'
+              ? 'Pair Offline LAN first (Generate Offer / Answer or Local Tab Bridge)!'
+              : 'Waiting for User to connect first! Share your Room Code or QR.',
+            'warn'
+          );
+          return;
+        }
+        if (state.roomPin && !state.pinVerified) {
+          showToast('Waiting for User to enter the 4-digit Room PIN.', 'warn');
+          return;
+        }
+
+        // Determine optimal SCTP payload size for this browser's WebRTC stack
+        const activePC = isOfflineLan ? state.offlinePC : (state.conn && state.conn.peerConnection);
+        const sctpMax = (activePC && activePC.sctp && activePC.sctp.maxMessageSize) ? activePC.sctp.maxMessageSize : 262144;
+        const payloadChunkSize = isOfflineLan && state.offlineLocalBC && !hasOfflineDc
+          ? (1024 * 1024 - CHUNK_HEADER_BYTES) // 1MB chunks on Local Tab Bridge
+          : Math.min(MAX_SAFE_CHUNK, Math.max(64 * 1024, sctpMax - CHUNK_HEADER_BYTES - 64));
+
+        const activeLanes = openLanLanes.length > 0 ? openLanLanes : (hasOfflineDc ? [state.offlineChannel] : []);
+        const onlineDC = (!isOfflineLan && state.conn) ? state.conn.dataChannel : null;
+        if (onlineDC) onlineDC.bufferedAmountLowThreshold = LOW_WATER_THRESHOLD;
+
+        for (const file of list) {
+          const seqId = state.nextSeqId++;
+          const id = `snd-${Date.now()}-${seqId}`;
+          const totalChunks = file.size > 0 ? Math.ceil(file.size / payloadChunkSize) : 0;
+
+          state.transfers.set(id, {
+            id, name: file.name, size: file.size, mime: file.type || 'application/octet-stream',
+            direction: 'sent', progress: 0, speed: '0.0 MB/s', status: 'active',
+          });
+          renderTransfersList();
+          startCourier('send', file.name, file.type);
+
+          sendTransportControl({
+            type: 'file-meta',
+            seqId,
+            id,
+            name: file.name,
+            size: file.size,
+            mime: file.type || 'application/octet-stream',
+            totalChunks,
+          });
+
+          const startTime = performance.now();
+          let lastUiUpdate = startTime;
+          let lastSpeedAt = startTime;
+          let lastSpeedBytes = 0;
+          let lastBeamAt = 0;
+          let peakMbps = 0;
+          let sentBytes = 0;
+          let chunkIndex = 0;
+
+          // Double-Buffered 4MB Super-Block Read-Ahead Pipeline (prefetches next 4MB while sending!)
+          let blockOffset = 0;
+          let nextBlockPromise = file.size > 0
+            ? file.slice(0, Math.min(SUPER_BLOCK_SIZE, file.size)).arrayBuffer()
+            : null;
+
+          while (blockOffset < file.size) {
+            const currentBuf = await nextBlockPromise;
+            const currentBlockBytes = new Uint8Array(currentBuf);
+            blockOffset += currentBuf.byteLength;
+
+            // Immediately start prefetching the next 4MB super-block from disk in background!
+            nextBlockPromise = blockOffset < file.size
+              ? file.slice(blockOffset, Math.min(blockOffset + SUPER_BLOCK_SIZE, file.size)).arrayBuffer()
+              : null;
+
+            let subOffset = 0;
+            while (subOffset < currentBlockBytes.byteLength) {
+              const sliceLen = Math.min(payloadChunkSize, currentBlockBytes.byteLength - subOffset);
+              const packet = new Uint8Array(CHUNK_HEADER_BYTES + sliceLen);
+              const dv = new DataView(packet.buffer);
+              dv.setUint32(0, seqId, true);
+              dv.setUint32(4, chunkIndex, true);
+              packet.set(currentBlockBytes.subarray(subOffset, subOffset + sliceLen), CHUNK_HEADER_BYTES);
+
+              if (isOfflineLan) {
+                if (activeLanes.length > 0) {
+                  const lane = await pickFastestLane(activeLanes);
+                  lane.send(packet.buffer);
+                } else if (state.offlineLocalBC) {
+                  state.offlineLocalBC.postMessage(packet.buffer);
+                }
+              } else {
+                if (onlineDC && onlineDC.bufferedAmount >= HIGH_WATER_MARK) {
+                  await waitForChannelDrain(onlineDC);
+                }
+                if (onlineDC && onlineDC.readyState === 'open') {
+                  onlineDC.send(packet.buffer);
+                } else {
+                  state.conn.send(packet.buffer);
+                }
+              }
+
+              subOffset += sliceLen;
+              sentBytes += sliceLen;
+              chunkIndex++;
+
+              // Throttle UI & Cyber-Courier updates to every 80ms for max throughput
+              const now = performance.now();
+              if (now - lastUiUpdate >= UI_THROTTLE_MS) {
+                const dt = Math.max(0.02, (now - lastSpeedAt) / 1000);
+                const instantMbps = ((sentBytes - lastSpeedBytes) / (1024 * 1024)) / dt;
+                if (instantMbps > peakMbps) peakMbps = instantMbps;
+                lastSpeedAt = now;
+                lastSpeedBytes = sentBytes;
+                lastUiUpdate = now;
+
+                const pct = file.size > 0 ? Math.min(99, Math.round((sentBytes / file.size) * 100)) : 100;
+                updateTransferCardProgress(id, pct, `${instantMbps.toFixed(1)} MB/s`);
+                updateCourierProgress(pct, instantMbps, file.name);
+                if (now - lastBeamAt >= 220) {
+                  lastBeamAt = now;
+                  spawnBeamPacket(getFileIcon(file.type, file.name));
+                }
+              }
+            }
+          }
+
+          sendTransportControl({ type: 'file-end', seqId, id });
+          const elapsed = Math.max(0.02, (performance.now() - startTime) / 1000);
+          const avgMbps = (file.size / (1024 * 1024)) / elapsed;
+          const peakTxt = peakMbps > avgMbps ? ` (Peak ${peakMbps.toFixed(1)} MB/s)` : '';
+
+          const rec = state.transfers.get(id);
+          if (rec) {
+            rec.progress = 100;
+            rec.status = 'done';
+            rec.speed = `${avgMbps.toFixed(1)} MB/s${peakTxt}`;
+          }
+          renderTransfersList();
+          stopCourier(false);
+          showCelebration(
+            isOfflineLan ? `4-Lane LAN Sent · ${avgMbps.toFixed(1)} MB/s!` : `File Sent · ${avgMbps.toFixed(1)} MB/s!`,
+            file.name
+          );
         }
       }
 
@@ -2048,253 +2843,6 @@
         renderTransfersList();
         showCelebration('Demo Files Received!', 'Tick any files below to download Selected or All.');
         state.demoRunning = false;
-      }
-
-      /* -----------------------------------------------------------------------
-         6. PEERJS WEBRTC TURBO 256KB P2P ENGINE
-      ----------------------------------------------------------------------- */
-      const incomingBuffers = new Map();
-
-      function initSenderPeer(code) {
-        state.roomCode = code;
-        if ($('roomCodeDisplay')) $('roomCodeDisplay').textContent = code;
-        renderRoomQRCode(code);
-        updateConnectionUI('waiting');
-
-        if (state.peer) {
-          try { state.peer.destroy(); } catch (_) {}
-          state.peer = null;
-        }
-        if (typeof Peer === 'undefined') return;
-
-        try {
-          const peer = new Peer(`${PEER_PREFIX}${code}`, { debug: 0 });
-          state.peer = peer;
-
-          peer.on('connection', (conn) => {
-            setupConnection(conn, true);
-          });
-          peer.on('error', (err) => {
-            if (err && err.type === 'unavailable-id') {
-              initSenderPeer(generateRoomCode());
-            }
-          });
-        } catch (_) {}
-      }
-
-      function connectToSenderRoom(rawCode) {
-        const code = (rawCode || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
-        if (code.length < 4) {
-          showToast('Enter a valid 6-character Room Code.', 'warn');
-          return;
-        }
-        state.pendingConnectCode = code;
-        showToast(`Connecting to room ${code}...`, 'info');
-
-        if (typeof Peer === 'undefined') {
-          showToast('WebRTC library still loading. Try again in a moment.', 'warn');
-          return;
-        }
-
-        if (!state.peer || state.peer.destroyed) {
-          state.peer = new Peer(undefined, { debug: 0 });
-        }
-
-        const dial = () => {
-          const conn = state.peer.connect(`${PEER_PREFIX}${code}`, { reliable: true });
-          setupConnection(conn, false);
-        };
-
-        if (state.peer.open) dial();
-        else state.peer.once('open', dial);
-      }
-
-      function setupConnection(conn, isHost) {
-        if (state.conn && state.conn !== conn) {
-          try { state.conn.close(); } catch (_) {}
-        }
-        state.conn = conn;
-        state.pinVerified = !isHost || !state.roomPin;
-
-        conn.on('open', () => {
-          state.connected = true;
-          updateConnectionUI('connected');
-          showToast('User Connected! Ready to beam files.', 'success');
-          if (isHost && state.roomPin) {
-            state.pinVerified = false;
-            conn.send({ type: 'pin-required' });
-          }
-        });
-
-        conn.on('data', (payload) => handleIncomingData(payload, isHost));
-
-        conn.on('close', () => {
-          state.connected = false;
-          state.conn = null;
-          updateConnectionUI('disconnected');
-          showToast('User Disconnected.', 'warn');
-        });
-
-        conn.on('error', () => {
-          state.connected = false;
-          updateConnectionUI('disconnected');
-          showToast('Connection interrupted — User Disconnected.', 'error');
-        });
-      }
-
-      function handleIncomingData(payload, isHost) {
-        if (!payload || typeof payload !== 'object') return;
-
-        if (payload.type === 'pin-required') {
-          openPinModal();
-          return;
-        }
-        if (payload.type === 'pin-verify' && isHost) {
-          if (payload.pin === state.roomPin) {
-            state.pinVerified = true;
-            state.conn.send({ type: 'pin-ok' });
-            showToast('User unlocked the Room PIN!', 'success');
-          } else {
-            state.conn.send({ type: 'pin-bad' });
-          }
-          return;
-        }
-        if (payload.type === 'pin-ok') {
-          state.pinVerified = true;
-          closePinModal();
-          showToast('Room PIN verified!', 'success');
-          return;
-        }
-        if (payload.type === 'pin-bad') {
-          if ($('pinModalError')) $('pinModalError').classList.remove('hidden');
-          return;
-        }
-
-        if (payload.type === 'text-msg') {
-          const blob = new Blob([payload.text], { type: 'text/plain' });
-          const id = `txt-${Date.now()}`;
-          state.transfers.set(id, {
-            id, name: `Shared_Text_${new Date().toLocaleTimeString().replace(/:/g, '-')}.txt`,
-            size: blob.size, mime: 'text/plain', direction: 'received',
-            progress: 100, speed: 'Instant', status: 'done', blob, url: URL.createObjectURL(blob),
-          });
-          state.receivedSelected.add(id);
-          renderTransfersList();
-          showToast('Received text message from User!', 'success');
-          return;
-        }
-
-        if (payload.type === 'file-meta') {
-          incomingBuffers.set(payload.id, {
-            id: payload.id, name: payload.name, size: payload.size, mime: payload.mime || 'application/octet-stream',
-            chunks: [], receivedBytes: 0, startTime: performance.now(),
-          });
-          state.transfers.set(payload.id, {
-            id: payload.id, name: payload.name, size: payload.size, mime: payload.mime || 'application/octet-stream',
-            direction: 'received', progress: 0, speed: '0.0 MB/s', status: 'active',
-          });
-          renderTransfersList();
-          startCourier('receive', payload.name, payload.mime);
-          return;
-        }
-
-        if (payload.type === 'file-chunk') {
-          const entry = incomingBuffers.get(payload.id);
-          if (!entry) return;
-          const chunkBuf = payload.data instanceof ArrayBuffer ? payload.data : new Uint8Array(payload.data).buffer;
-          entry.chunks.push(chunkBuf);
-          entry.receivedBytes += chunkBuf.byteLength;
-          const pct = entry.size > 0 ? Math.min(100, Math.round((entry.receivedBytes / entry.size) * 100)) : 100;
-          const elapsed = Math.max(0.05, (performance.now() - entry.startTime) / 1000);
-          const mbps = (entry.receivedBytes / (1024 * 1024)) / elapsed;
-
-          updateTransferCardProgress(entry.id, pct, `${mbps.toFixed(1)} MB/s`);
-          updateCourierProgress(pct, mbps, entry.name);
-          if (Math.random() < 0.25) spawnBeamPacket(getFileIcon(entry.mime, entry.name));
-          return;
-        }
-
-        if (payload.type === 'file-end') {
-          const entry = incomingBuffers.get(payload.id);
-          if (!entry) return;
-          incomingBuffers.delete(payload.id);
-          const blob = new Blob(entry.chunks, { type: entry.mime });
-          const url = URL.createObjectURL(blob);
-          const elapsed = Math.max(0.05, (performance.now() - entry.startTime) / 1000);
-          const mbps = (entry.size / (1024 * 1024)) / elapsed;
-
-          const rec = state.transfers.get(entry.id);
-          if (rec) {
-            rec.progress = 100;
-            rec.status = 'done';
-            rec.speed = `${mbps.toFixed(1)} MB/s`;
-            rec.blob = blob;
-            rec.url = url;
-          }
-          state.receivedSelected.add(entry.id);
-          renderTransfersList();
-          triggerCourierDrop(entry.name, entry.mime);
-          showCelebration('File Received!', entry.name);
-
-          if ($('autoDownloadToggle') && $('autoDownloadToggle').checked) {
-            triggerSingleDownload(rec);
-          }
-        }
-      }
-
-      async function sendFilesToUser(files) {
-        const list = Array.from(files || []);
-        if (!list.length) return;
-        if (!state.conn || !state.connected) {
-          showToast('Waiting for User to connect first! Share your Room Code or QR.', 'warn');
-          return;
-        }
-        if (state.roomPin && !state.pinVerified) {
-          showToast('Waiting for User to enter the 4-digit Room PIN.', 'warn');
-          return;
-        }
-
-        for (const file of list) {
-          const id = `snd-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
-          state.transfers.set(id, {
-            id, name: file.name, size: file.size, mime: file.type || 'application/octet-stream',
-            direction: 'sent', progress: 0, speed: '0.0 MB/s', status: 'active',
-          });
-          renderTransfersList();
-          startCourier('send', file.name, file.type);
-
-          state.conn.send({ type: 'file-meta', id, name: file.name, size: file.size, mime: file.type || 'application/octet-stream' });
-
-          const startTime = performance.now();
-          let offset = 0;
-          while (offset < file.size) {
-            const slice = file.slice(offset, offset + CHUNK_SIZE);
-            const buf = await slice.arrayBuffer();
-            state.conn.send({ type: 'file-chunk', id, data: buf });
-            offset += buf.byteLength;
-
-            const pct = file.size > 0 ? Math.min(100, Math.round((offset / file.size) * 100)) : 100;
-            const elapsed = Math.max(0.05, (performance.now() - startTime) / 1000);
-            const mbps = (offset / (1024 * 1024)) / elapsed;
-            updateTransferCardProgress(id, pct, `${mbps.toFixed(1)} MB/s`);
-            updateCourierProgress(pct, mbps, file.name);
-            if (Math.random() < 0.25) spawnBeamPacket(getFileIcon(file.type, file.name));
-
-            if (state.conn.dataChannel && state.conn.dataChannel.bufferedAmount > 4 * 1024 * 1024) {
-              await new Promise((r) => setTimeout(r, 30));
-            }
-          }
-
-          state.conn.send({ type: 'file-end', id });
-          const rec = state.transfers.get(id);
-          if (rec) {
-            rec.progress = 100;
-            rec.status = 'done';
-          }
-          renderTransfersList();
-          stopCourier(false);
-          showCelebration('File Sent!', file.name);
-        }
       }
 
       /* -----------------------------------------------------------------------
@@ -3013,9 +3561,23 @@
         $('tabSend').addEventListener('click', () => switchMainTab('send'));
         $('tabReceive').addEventListener('click', () => switchMainTab('receive'));
         $('tabVault').addEventListener('click', () => switchMainTab('vault'));
+
+        // Online P2P vs Offline High-Speed LAN Mode Controls
+        $('modeOnlineBtn').addEventListener('click', () => setTransportMode('online'));
+        $('modeOfflineBtn').addEventListener('click', () => setTransportMode('offline'));
+        $('offlineCreateOfferBtn').addEventListener('click', createOfflineLanOffer);
+        $('offlineCreateAnswerBtn').addEventListener('click', createOfflineLanAnswer);
+        $('offlineAcceptAnswerBtn').addEventListener('click', acceptOfflineLanAnswer);
+        $('offlineResetBtn').addEventListener('click', resetOfflineConnection);
+        $('offlineSameDeviceBtn').addEventListener('click', startOfflineLocalTabBridge);
+        $('copyOfflineOfferBtn').addEventListener('click', () => copyTextSafe($('offlineOfferOutput').value, 'Offline Offer Code copied!'));
+        $('copyOfflineAnswerBtn').addEventListener('click', () => copyTextSafe($('offlineAnswerOutput').value, 'Offline Answer Code copied!'));
+
+        // Header & Vault Login / Open Vault Buttons
         $('headerAuthBtn').addEventListener('click', () => {
-          if (state.currentAccount) switchMainTab('vault');
-          else {
+          if (state.currentAccount) {
+            switchMainTab('vault');
+          } else {
             setAuthModalMode('login');
             $('authModal').classList.remove('hidden');
             $('authModal').classList.add('flex');
@@ -3047,11 +3609,10 @@
         $('sendTextBtn').addEventListener('click', () => {
           const txt = $('textShareInput').value.trim();
           if (!txt) return;
-          if (!state.conn || !state.connected) {
+          if (!sendTransportControl({ type: 'text-msg', text: txt })) {
             showToast('Waiting for User to connect first!', 'warn');
             return;
           }
-          state.conn.send({ type: 'text-msg', text: txt });
           $('textShareInput').value = '';
           showToast('Text beamed to user!', 'success');
         });
@@ -3075,7 +3636,7 @@
         $('pinModalCancel').addEventListener('click', closePinModal);
         $('pinModalSubmit').addEventListener('click', () => {
           const pin = $('pinModalInput').value.trim();
-          if (state.conn) state.conn.send({ type: 'pin-verify', pin });
+          sendTransportControl({ type: 'pin-verify', pin });
         });
 
         // Transfers List & Batch Selective Download Controls
